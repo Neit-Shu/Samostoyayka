@@ -4,11 +4,11 @@ namespace Samostoyayka.Views;
 
 public partial class SettingsPage : ContentPage
 {
-    public SettingsPage()
+    public SettingsPage(SettingsViewModel viewModel)
     {
         InitializeComponent();
 
-        // Указываем экрану, откуда брать данные
-        BindingContext = new SettingsViewModel();
+        // ViewModel приходит из DI и использует тот же DatabaseService, что и главный экран
+        BindingContext = viewModel;
     }
 }

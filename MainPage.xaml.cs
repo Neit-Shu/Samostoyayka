@@ -6,12 +6,12 @@ public partial class MainPage : ContentPage
 {
     private MainViewModel _viewModel;
 
-    public MainPage()
+    public MainPage(MainViewModel viewModel)
     {
         InitializeComponent();
 
-        // Сохраняем ViewModel в переменную, чтобы обращаться к ней позже
-        _viewModel = new MainViewModel();
+        // ViewModel приходит из DI, DatabaseService внутри неё — общий singleton
+        _viewModel = viewModel;
         BindingContext = _viewModel;
     }
 

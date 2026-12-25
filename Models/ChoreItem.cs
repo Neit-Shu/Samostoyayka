@@ -10,7 +10,7 @@ namespace Samostoyayka.Models
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [ObservableProperty]
-        private string title;
+        private string title = string.Empty;
 
         [ObservableProperty]
         private bool isCompleted;

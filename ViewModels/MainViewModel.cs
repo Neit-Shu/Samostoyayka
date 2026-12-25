@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Storage;
 using Samostoyayka.Models;
 using Samostoyayka.Services;
+using Samostoyayka.Views;
 
 namespace Samostoyayka.ViewModels
 {
@@ -17,11 +18,11 @@ namespace Samostoyayka.ViewModels
         [ObservableProperty]
         private int streakCount;
 
-        private DatabaseService _dbService;
+        private readonly DatabaseService _dbService;
 
-        public MainViewModel()
+        public MainViewModel(DatabaseService dbService)
         {
-            _dbService = new DatabaseService();
+            _dbService = dbService;
         }
 
         public void RefreshData()
@@ -53,12 +54,18 @@ namespace Samostoyayka.ViewModels
             // Загружаем текущий счетчик
             StreakCount = Preferences.Default.Get("StreakCount", 0);
 
-            if (allChores.Count == 0)
+            // Разовый сид: 3 стартовые задачи только при первом запуске и пустой таблице.
+            // Флаг ставим сразу, чтобы на уже существующей базе не появились дубли.
+            if (!Preferences.Default.Get("IsInitialSeedDone", false))
             {
-                _dbService.SaveChore(new ChoreItem { Title = "Почистить зубы", IsCompleted = false });
-                _dbService.SaveChore(new ChoreItem { Title = "Заправить постель", IsCompleted = false });
-                _dbService.SaveChore(new ChoreItem { Title = "Собрать рюкзак", IsCompleted = false });
-                allChores = _dbService.GetChores();
+                if (allChores.Count == 0)
+                {
+                    _dbService.SaveChore(new ChoreItem { Title = "Почистить зубы", IsCompleted = false });
+                    _dbService.SaveChore(new ChoreItem { Title = "Заправить постель", IsCompleted = false });
+                    _dbService.SaveChore(new ChoreItem { Title = "Собрать рюкзак", IsCompleted = false });
+                    allChores = _dbService.GetChores();
+                }
+                Preferences.Default.Set("IsInitialSeedDone", true);
             }
 
             foreach (var chore in allChores)
@@ -116,18 +123,7 @@ namespace Samostoyayka.ViewModels
         [RelayCommand]
         private async Task GoToSettings()
         {
-            // Берем текущий пин. Если его еще нет, то 1234.
-            string currentPin = Preferences.Default.Get("ParentPin", "1234");
-
-            string pin = await Shell.Current.DisplayPromptAsync(
-                "Родительский контроль",
-                "Введите ПИН-код:",
-                keyboard: Keyboard.Numeric);
-
-            if (pin == currentPin)
-                await Shell.Current.GoToAsync("SettingsPage");
-            else if (!string.IsNullOrEmpty(pin))
-                await Shell.Current.DisplayAlert("Ошибка", "Неверный ПИН-код", "ОК");
+            await Shell.Current.GoToAsync(nameof(SettingsPage));
         }
     }
 }

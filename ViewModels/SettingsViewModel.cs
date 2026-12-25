@@ -12,26 +12,13 @@ namespace Samostoyayka.ViewModels
         public ObservableCollection<ChoreItem> AllChores { get; set; } = new();
 
         [ObservableProperty]
-        private string newTaskTitle;
-        [ObservableProperty]
-        private string newPin;
+        private string newTaskTitle = string.Empty;
 
-        [RelayCommand]
-        private async Task SavePin()
+        private readonly DatabaseService _dbService;
+
+        public SettingsViewModel(DatabaseService dbService)
         {
-            if (!string.IsNullOrWhiteSpace(NewPin))
-            {
-                Preferences.Default.Set("ParentPin", NewPin.Trim());
-                NewPin = string.Empty;
-                await Shell.Current.DisplayAlert("Успех", "ПИН-код изменен", "ОК");
-            }
-        }
-
-        private DatabaseService _dbService;
-
-        public SettingsViewModel()
-        {
-            _dbService = new DatabaseService();
+            _dbService = dbService;
             LoadData();
         }
 
@@ -48,6 +35,7 @@ namespace Samostoyayka.ViewModels
         [RelayCommand]
         private void AddTask()
         {
+            // Пустой ввод и одни пробелы не добавляем и не падаем
             if (string.IsNullOrWhiteSpace(NewTaskTitle)) return;
             var newChore = new ChoreItem { Title = NewTaskTitle.Trim(), IsCompleted = false };
 

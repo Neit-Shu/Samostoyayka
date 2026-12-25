@@ -3,37 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Samostoyayka.ViewModels"
              x:Class="Samostoyayka.Views.SettingsPage"
+             x:Name="SettingsPageRoot"
              Title="Настройки">
 
-    <VerticalStackLayout Padding="30,20" Spacing="20">
+    <!-- Один корень: сверху ввод, снизу CollectionView со своим скроллом -->
+    <Grid Padding="30,20" RowDefinitions="Auto,*" RowSpacing="20">
 
-        <!-- Поле ввода и кнопка добавления -->
-        <HorizontalStackLayout Spacing="10">
-            <Entry Text="{Binding NewTaskTitle}" Placeholder="Новая задача..." WidthRequest="250" />
-            <Button Text="+" Command="{Binding AddTaskCommand}" WidthRequest="50" FontAttributes="Bold" />
-        </HorizontalStackLayout>
+        <VerticalStackLayout Grid.Row="0" Spacing="20">
+            <!-- Поле ввода и кнопка добавления -->
+            <HorizontalStackLayout Spacing="10">
+                <Entry Text="{Binding NewTaskTitle}" Placeholder="Новая задача..." WidthRequest="250" />
+                <Button Text="+" Command="{Binding AddTaskCommand}" WidthRequest="50" FontAttributes="Bold" />
+            </HorizontalStackLayout>
 
-        <Label Text="Все задачи:" FontSize="20" FontAttributes="Bold" Margin="0,20,0,0"/>
+            <Label Text="Все задачи:" FontSize="20" FontAttributes="Bold" />
+        </VerticalStackLayout>
 
         <!-- Список всех задач для управления -->
-        <CollectionView ItemsSource="{Binding AllChores}">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding AllChores}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <HorizontalStackLayout Spacing="15" Padding="0, 10">
                         <Label Text="{Binding Title}" VerticalOptions="Center" FontSize="18" WidthRequest="220" />
                         <Button Text="❌" 
                                 BackgroundColor="Transparent" 
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:SettingsViewModel}}, Path=DeleteTaskCommand}"
+                                Command="{Binding Source={x:Reference SettingsPageRoot}, Path=BindingContext.DeleteTaskCommand}"
                                 CommandParameter="{Binding .}" />
                     </HorizontalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-    </VerticalStackLayout>
-    <Label Text="Смена ПИН-кода:" FontSize="20" FontAttributes="Bold" Margin="0,20,0,0"/>
-    <HorizontalStackLayout Spacing="10">
-        <Entry Text="{Binding NewPin}" Placeholder="Новый ПИН..." Keyboard="Numeric" WidthRequest="150" />
-        <Button Text="Сохранить" Command="{Binding SavePinCommand}" />
-    </HorizontalStackLayout>
+    </Grid>
 </ContentPage>
