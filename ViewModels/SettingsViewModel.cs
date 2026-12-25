@@ -13,6 +13,19 @@ namespace Samostoyayka.ViewModels
 
         [ObservableProperty]
         private string newTaskTitle;
+        [ObservableProperty]
+        private string newPin;
+
+        [RelayCommand]
+        private async Task SavePin()
+        {
+            if (!string.IsNullOrWhiteSpace(NewPin))
+            {
+                Preferences.Default.Set("ParentPin", NewPin.Trim());
+                NewPin = string.Empty;
+                await Shell.Current.DisplayAlert("Успех", "ПИН-код изменен", "ОК");
+            }
+        }
 
         private DatabaseService _dbService;
 

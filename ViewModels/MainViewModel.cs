@@ -116,11 +116,18 @@ namespace Samostoyayka.ViewModels
         [RelayCommand]
         private async Task GoToSettings()
         {
-            string pin = await Shell.Current.DisplayPromptAsync(
-                "Родительский контроль", "Введите ПИН-код (1234):", keyboard: Keyboard.Numeric);
+            // Берем текущий пин. Если его еще нет, то 1234.
+            string currentPin = Preferences.Default.Get("ParentPin", "1234");
 
-            if (pin == "1234") await Shell.Current.GoToAsync("SettingsPage");
-            else if (!string.IsNullOrEmpty(pin)) await Shell.Current.DisplayAlert("Ошибка", "Неверный ПИН-код", "ОК");
+            string pin = await Shell.Current.DisplayPromptAsync(
+                "Родительский контроль",
+                "Введите ПИН-код:",
+                keyboard: Keyboard.Numeric);
+
+            if (pin == currentPin)
+                await Shell.Current.GoToAsync("SettingsPage");
+            else if (!string.IsNullOrEmpty(pin))
+                await Shell.Current.DisplayAlert("Ошибка", "Неверный ПИН-код", "ОК");
         }
     }
 }

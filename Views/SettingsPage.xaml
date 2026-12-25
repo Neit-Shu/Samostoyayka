@@ -31,4 +31,9 @@
         </CollectionView>
 
     </VerticalStackLayout>
+    <Label Text="Смена ПИН-кода:" FontSize="20" FontAttributes="Bold" Margin="0,20,0,0"/>
+    <HorizontalStackLayout Spacing="10">
+        <Entry Text="{Binding NewPin}" Placeholder="Новый ПИН..." Keyboard="Numeric" WidthRequest="150" />
+        <Button Text="Сохранить" Command="{Binding SavePinCommand}" />
+    </HorizontalStackLayout>
 </ContentPage>
